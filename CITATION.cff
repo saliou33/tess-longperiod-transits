@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this release, please cite it and the original source of each candidate (see README)."
+title: "New TESS transits of published long-period candidates"
+type: dataset
+authors:
+  - family-names: Lo
+    given-names: Serigne Saliou
+date-released: 2026-12-20
+version: "1.0"
+license: CC-BY-4.0
+repository-code: "https://github.com/saliou33/tess-longperiod-transits"
+keywords: [TESS, exoplanets, single transits, duotransits, transit timing]
