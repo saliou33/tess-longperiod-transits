@@ -1,0 +1,88 @@
+% Research Note of the AAS, draft of 20 Dec 2026. Not submitted.
+% Format checked live on journals.aas.org (20 Dec 2026): <= 1500 words including
+% title, headers, caption and references, 150 of them for the abstract; one figure
+% OR one table; AASTeX v7 preferred; no line numbers; single author writes "I".
+% RNAAS paused new submissions from 18 Dec 2026 until January 2027.
+\documentclass{aastex7}
+\usepackage{graphicx}
+
+\begin{document}
+
+\title{New TESS Transits of 130 Published Long-Period Candidates, and Period Constraints for 38}
+
+\author{Serigne Saliou Lo}
+\affiliation{Independent researcher}  % TODO owner: affiliation, ORCID, e-mail
+\email{TODO}
+
+\begin{abstract}
+Hundreds of TESS planet candidates were published with one or two transits and no period. I searched TESS Sectors 70--106 for further transits of 663 such candidates from \citet{Hawthorn2024} and the ExoFOP TOI and community-TOI lists. After depth, duration, shape, centroid and cross-target checks, 130 candidates show a new transit. Every period $P=S/n$ consistent with all transit times was then tested against every TESS sector. For 38 high-confidence candidates, 13 now have a single period and 25 a short list of periods, each with a predicted transit window in 2027 shared by all surviving periods (median uncertainty 5 minutes). As a blind check, 45 of 50 periods already posted for these objects are among the periods kept. The tables, figures and a verification script are public.
+\end{abstract}
+
+\section{Introduction}
+A transiting planet with a period longer than a TESS sector often shows a single transit, or two transits years apart \citep{Hawthorn2024}. Its period is then either unknown, or known only up to an integer divisor of the spacing. Since 2023, TESS \citep{Ricker2015} has re-observed many of these stars. Here I search those newer data in one uniform pass and release the result.
+
+\section{Data and method}
+The input was 85 duotransits from \citet{Hawthorn2024}, 136 TOIs and 934 community TOIs with no period, all taken from ExoFOP on 2026 December 20. After quality cuts, 663 targets brighter than $T=13.5$ had data in Sectors 70--106.
+
+For each sector I used the best available light curve: SPOC 2-min \citep{Jenkins2016}, then TESS-SPOC FFI \citep{Caldwell2020}, then QLP \citep{Huang2020,Kunimoto2021}. For QLP I used systematics-removed but undetrended flux, because spline detrending can shave long transits. The catalogue events were refitted with a trapezoid to give a depth and duration template.
+
+The new sectors were flattened with a biweight filter \citep{Hippke2019} and scanned with a box. A trigger (SNR $\geq7$) was kept if:
+\begin{itemize}
+\item its depth was 0.6--1.6 times the template depth;
+\item its duration was 0.7--1.4 times the template duration;
+\item it passed a shape test;
+\item its centroid and background shifts were $|z|<5$ against random times;
+\item it was not near a data gap;
+\item no other target triggered within 0.15\,d in the same sector.
+\end{itemize}
+
+From all event times I took the largest common spacing $S$. A period $S/n$ was excluded if any of its predicted transits that fell in TESS data was more than $4\sigma$ shallower than the template. Here $\sigma$ is the red noise combined in quadrature with 15\% of the depth.
+
+A weighted linear ephemeris gives the first transit after 2027 January 1 that all surviving periods share, with its uncertainty. Targets were then compared with ExoFOP, the TESS EB catalogue \citep{Prsa2022} and VSX.
+
+\section{Results}
+130 targets show a new transit that passed every check (Figure~\ref{fig:1}).
+\begin{itemize}
+\item 24 targets have no surviving period: the new dip and the catalogue events do not form one periodic signal.
+\item 7 match a known eclipsing binary.
+\item 42 have a period on ExoFOP that I recover blind.
+\item 3 conflict with a period on ExoFOP and are flagged, not claimed.
+\end{itemize}
+
+The 38 high-confidence new results had a template measured in TESS data, a new-transit SNR $\geq10$, a depth within 0.75--1.33 times the earlier events, and passed an eye check.
+\begin{itemize}
+\item 13 are solved, with periods from 12.6 to 50.6\,d.
+\item 25 are narrowed, keeping 2 to 40 periods (median 18).
+\item 30 of the 38 were single-transit candidates.
+\item 9 are deeper than 1\% and could be eclipsing binaries, so for these I report timing only.
+\end{itemize}
+
+For the 13 solved candidates, the next transits fall in 2027 January.
+
+\textbf{Blind check.} For 50 targets, a period of the same object had already been posted on ExoFOP; the search never used these periods.
+\begin{itemize}
+\item In 45 cases the posted period is among the periods I kept (in 18 it is the only one).
+\item In 3 cases my alias test rejects a posted period that divides the spacing. A variable depth or a systematic on one predicted transit can cause this, so a list of surviving periods may, rarely, miss the true one.
+\item In 2 cases the posted period is a multiple of one of mine.
+\end{itemize}
+
+One known candidate shows why the cross-target filter is conservative. TOI-7602's third transit, in Sector 88, was set aside because four other stars triggered within hours. Yet 33 other stars in the same 2-min data show no common dip (median $-34$\,ppm, against 2365\,ppm). Its 19 surviving periods all predict a transit on 2027 February 5 at 09:16\,UTC $\pm$\,9\,min. The 92 dips that were set aside are listed for future checks.
+
+\begin{figure}[ht!]
+\plotone{fig1.pdf}
+\caption{(a) Periods allowed after the new transits, one row per target. Orange marks new constraints (dark: high confidence); grey marks targets with a period already on ExoFOP (crosses). (b) Periods posted on ExoFOP against the nearest period kept by the blind search.\label{fig:1}}
+\end{figure}
+
+\section{Data release}
+The candidate table, all 506 event times, the first 2027 transit of each of the 1508 surviving periods, per-target figures and \texttt{verify.py} are at \url{https://github.com/saliou33/tess-longperiod-transits} (data CC BY 4.0, code Apache-2.0). \texttt{verify.py} re-downloads the light curves from MAST and refits every listed event. Nothing has been submitted to ExoFOP. Each candidate keeps its original discoverer, listed in the table.
+
+\begin{acknowledgments}
+This paper includes data collected by the TESS mission, obtained from MAST. It uses ExoFOP-TESS, the NASA Exoplanet Archive and AAVSO VSX.
+\end{acknowledgments}
+
+\facilities{TESS}
+\software{astropy, astroquery, numpy, scipy, wotan \citep{Hippke2019}, tess-point}
+
+\bibliography{rnaas}{}
+\bibliographystyle{aasjournalv7}
+\end{document}

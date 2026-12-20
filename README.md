@@ -20,6 +20,7 @@ Data release of 20 December 2026. ExoFOP and the NASA Exoplanet Archive were che
 | `data/targets_searched.csv` | All 663 targets searched, with sector counts and whether they reached the table. |
 | `figures/TIC<tic>.png` | Each earlier event (blue), new transit (orange) and set-aside dip (grey), on the same scale, in 30-min bins. |
 | `figures/fig1.pdf` | The summary figure of the research note. Rebuild it with `make_figure.py`. |
+| `paper/` | A draft Research Note of the AAS describing the release. Not submitted. |
 | `verify.py` | Re-downloads the TESS light curves and checks the table yourself (see below). |
 | `METHOD.md` | The full method, every threshold, and what it cannot do. |
 
