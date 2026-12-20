@@ -93,6 +93,10 @@ Other cross-matches:
 
 The figures of the 40 targets that were high-confidence `solved` or `narrowed` after step 6 were looked at. Two were downgraded to medium: one has a trend under the new transit (`baseline_ramp`), and in the other the new transit is cut by a short gap (`partial_transit`). That leaves 38. The other 90 figures have not been checked by eye.
 
+## 10. Literature check
+
+On 20 Dec 2026 SciX (formerly ADS) was searched in full text for the TIC numbers of the 38 high-confidence `solved` and `narrowed` targets. The only papers that mention them are the source catalogues: Hawthorn et al. 2024 and Salinas et al. 2025. None reports a period or a later transit.
+
 ## What this does not do
 
 - **No false-positive probabilities and no odd/even test.** With one to three events for each period, neither is meaningful.
