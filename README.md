@@ -79,6 +79,10 @@ Every candidate here was found by someone else first. This release adds only the
 
 This work uses TESS data from MAST (SPOC: Jenkins et al. 2016; TESS-SPOC: Caldwell et al. 2020; QLP: Huang et al. 2020; Kunimoto et al. 2021), the TESS EB catalogue (Prša et al. 2022), AAVSO VSX, ExoFOP-TESS, and the NASA Exoplanet Archive.
 
+## Contact
+
+Serigne Saliou Lo, saliou@zaleo.dev, ORCID [0009-0002-6889-5042](https://orcid.org/0009-0002-6889-5042). Corrections and new transits are welcome as issues.
+
 ## Licence
 
 - **Data** (`data/`, `figures/`): [CC BY 4.0](LICENSE-DATA).

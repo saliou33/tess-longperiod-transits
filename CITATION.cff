@@ -5,6 +5,8 @@ type: dataset
 authors:
   - family-names: Lo
     given-names: Serigne Saliou
+    orcid: "https://orcid.org/0009-0002-6889-5042"
+    email: saliou@zaleo.dev
 date-released: 2026-12-20
 version: "1.0"
 license: CC-BY-4.0
