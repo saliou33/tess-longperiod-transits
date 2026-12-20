@@ -1,5 +1,7 @@
 # New TESS transits of published long-period candidates
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25450517.svg)](https://doi.org/10.5281/zenodo.25450517)
+
 Many TESS planet candidates were published with only one or two transits, so their orbital periods are unknown. This release takes every such candidate we could find (663 targets) and searches the newer TESS sectors (70–106, observed 2023–2026) for more transits.
 
 For each target where a new transit passes every check, the release gives:
@@ -88,7 +90,9 @@ Serigne Saliou Lo, saliou@zaleo.dev, ORCID [0009-0002-6889-5042](https://orcid.o
 - **Data** (`data/`, `figures/`): [CC BY 4.0](LICENSE-DATA).
 - **Code** (`*.py`): [Apache-2.0](LICENSE).
 
-To cite the release, use `CITATION.cff`.
+## How to cite
+
+Lo, S. S. 2026, *New TESS transits of published long-period candidates*, v1.0, Zenodo, doi:[10.5281/zenodo.25450517](https://doi.org/10.5281/zenodo.25450517). The same reference is in `CITATION.cff`. Please also cite the original source of each candidate you use.
 
 ## Status
 
