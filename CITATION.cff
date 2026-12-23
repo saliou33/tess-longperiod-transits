@@ -7,13 +7,12 @@ authors:
     given-names: Serigne Saliou
     orcid: "https://orcid.org/0009-0002-6889-5042"
     email: saliou@zaleo.dev
-date-released: 2026-12-20
-version: "1.0"
-doi: 10.5281/zenodo.25450517
+date-released: 2026-12-23
+version: "1.1"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25450517
-    description: Zenodo archive of v1.0
+    description: Zenodo archive of v1.0 (superseded by v1.1, see CHANGELOG.md)
 license: CC-BY-4.0
 repository-code: "https://github.com/saliou33/tess-longperiod-transits"
 keywords: [TESS, exoplanets, single transits, duotransits, transit timing]

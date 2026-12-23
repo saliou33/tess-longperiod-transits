@@ -14,7 +14,10 @@ from MAST and does two things.
    the measured events, is checked. An alias dies if one of those transits is
    more than 4 sigma shallower than the template, with
    sigma = red noise (+) 15 % of the depth.
-   - PASS: the surviving periods equal data/periods.csv.
+   - PASS: the surviving periods equal data/periods.csv (all rows: the
+     `status` column then says which of them the later audit still allows).
+   Predicted transits that fall on cadences with a quality flag are tested
+   separately, on the raw flux, and printed. v1.0 skipped them silently.
 
 Products, best first in each sector: SPOC 2-min PDCSAP, TESS-SPOC FFI
 PDCSAP, QLP SYS_RM_FLUX.
@@ -58,7 +61,8 @@ def read(path, prod):
         col = ("SYS_RM_FLUX" if "SYS_RM_FLUX" in cols else "KSPSAP_FLUX") if prod == "QLP" else "PDCSAP_FLUX"
         t = np.array(d["TIME"], float); f = np.array(d[col], float); q = np.array(d["QUALITY"])
         ok = np.isfinite(t) & np.isfinite(f) & (q == 0) & (f > 0)
-        return s, dict(t=t[ok], f=f[ok] / np.nanmedian(f[ok]), prod=prod, detrended=col == "KSPSAP_FLUX")
+        r = np.array(d["SAP_FLUX"], float); k = np.isfinite(t) & np.isfinite(r) & (r > 0)     # every cadence, flagged ones too
+        return s, dict(t=t[ok], f=f[ok] / np.nanmedian(f[ok]), prod=prod, detrended=col == "KSPSAP_FLUX", ta=t[k], fa=r[k] / np.nanmedian(r[k]))
 
 
 def load(tic):
@@ -143,6 +147,29 @@ def alias_test(data, T0, S, depth, t14, exclude, pmin=1.0, nmax=400):
     return alive
 
 
+def flagged_test(data, T0, periods, depth, t14, exclude):
+    """Predicted transits that only flagged cadences cover: (P, sector, time, depth, sigma, missing sigma)."""
+    out = []
+    for P in periods:
+        for s, x in data.items():
+            t, f, ta, fa = x["t"], x["f"], x["ta"], x["fa"]; cad = np.median(np.diff(t))
+            for k in range(int(np.ceil((ta[0] - T0) / P)), int(np.floor((ta[-1] - T0) / P)) + 1):
+                tc = T0 + k * P
+                if any(abs(tc - e) < 0.5 for e in exclude): continue
+                if (np.abs(t - tc) < 0.4 * t14).sum() * cad >= 0.48 * t14: continue            # good cadences cover it: alias_test
+                if (np.abs(ta - tc) < 0.4 * t14).sum() * np.median(np.diff(ta)) < 0.48 * t14: continue
+                v = []
+                for h in (0, -4, -3.2, -2.4, 2.4, 3.2, 4):                                     # the noise comes from the same stretch
+                    lo = local(ta, fa, tc + h * t14, 0.75 * t14)
+                    m = np.abs(lo[0] - tc - h * t14) < 0.4 * t14 if lo else np.array([])
+                    v.append(1 - lo[1][m].mean() if m.sum() > 2 else np.nan)
+                near = np.array(v[1:])[np.isfinite(v[1:])]
+                if not np.isfinite(v[0]) or len(near) < 3: continue
+                sig = np.hypot(np.sqrt(np.mean(near ** 2)), 0.15 * depth)
+                if sig < depth: out.append((P, s, tc, v[0], sig, (depth - v[0]) / sig))
+    return out
+
+
 def check(tic, C, T, P, aliases):
     row = C.loc[tic]; ev = T[T.tic == tic]
     print(f"\nTIC {tic} ({row.catalogue_id}), category {row.category}, confidence {row.confidence}")
@@ -170,6 +197,9 @@ def check(tic, C, T, P, aliases):
         same = len(got) == len(want) and np.allclose(sorted(got), want, rtol=1e-4)
         ok_all &= same
         print(f"  aliases: {len(got)} survive here, {len(want)} in periods.csv  {'PASS' if same else 'DIFFERENT'}")
+        st = P[P.tic == tic].status.value_counts().to_dict(); print("  after the audit:", ", ".join(f"{v} {k}" for k, v in st.items()))
+        for p, s, tc, d, sg, z in flagged_test(data, use.tc.min(), want, tmpl_d, tmpl_t14, list(use.tc)):
+            if z > 4 or d > 0.5 * tmpl_d: print(f"  flagged cadences S{s} BTJD {tc:.3f}, P = {p:.4f} d: depth {d*1e6:.0f} +- {sg*1e6:.0f} ppm  {'MISSING' if z > 4 else 'dip seen'}")
     return ok_all
 
 

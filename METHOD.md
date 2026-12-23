@@ -1,6 +1,6 @@
 # Method
 
-Every rule below was fixed before any target was looked at. The thresholds are the ones the code uses.
+Every rule in sections 1 to 9 was fixed before any target was looked at. Section 11 describes the audit, which was done afterwards. The thresholds are the ones the code uses.
 
 ## 1. Input lists (fetched 20 Dec 2026)
 
@@ -65,6 +65,8 @@ The event times used are the catalogue events plus the kept hits. S is the large
 
 Each allowed period predicts transits in other sectors, and each predicted transit that falls in data is measured. The measurement is the mean of the flux in the central 0.8 × T14, on a local quadratic baseline. A transit counts as covered when that window is at least 60 % filled. A period is **excluded** if any covered predicted transit is more than 4σ shallower than the template, with σ = red noise ⊕ 15 % of the depth.
 
+The test has two blind spots, both corrected in section 11. It used only cadences with quality flag 0, so a predicted transit on flagged cadences was skipped without a note. And it looked only for missing transits, not for further dips.
+
 This test cannot use transits that fell in gaps. If a planet's depth varies, or the true period has a covered transit that happened to land on a systematic, the test can exclude the true period. The blind check shows this happens: 3 of the 50 periods posted on ExoFOP are excluded by it.
 
 ## 7. Ephemeris and windows
@@ -95,10 +97,23 @@ The figures of the 40 targets that were high-confidence `solved` or `narrowed` a
 
 ## 10. Literature check
 
-On 20 Dec 2026 SciX (formerly ADS) was searched in full text for the TIC numbers of the 38 high-confidence `solved` and `narrowed` targets. The only papers that mention them are the source catalogues: Hawthorn et al. 2024 and Salinas et al. 2025. None reports a period or a later transit.
+On 20 Dec 2026 SciX (formerly ADS) was searched in full text for the TIC numbers of 38 targets, and only the source catalogues came back. That check was incomplete. It missed McBee 2026 (RNAAS 10, 347), which gives the periods of TIC 230130556 and 231969683 and shows that both are binaries. It also did not cover Gaia orbits, which are not papers.
+
+## 11. Audit of 23 Dec 2026
+
+All 130 targets were checked again with separate code. The code is in the research repository, in `exo/audit-2026-12-23/`.
+
+1. **New dips.** Each new dip was refitted in every light curve available (SPOC, TESS-SPOC, QLP). 283 of the 284 are confirmed, within 30 minutes and with a matching depth; the last one, for the binary TIC 235996401, could not be measured. For 224 of them at least three nearby stars were measured at the same time. They show no common dip, except in one case (TIC 218430451, Sector 93), where the neighbours are noisy; the other dips of that star fall on its period.
+2. **Period test, done again.** The rule is that of section 6. It gives the same list for most targets, and it rejects none of the 56 known periods it could test (432 transits). A listed period that fails the second test is `questioned`.
+3. **Flagged cadences.** Predicted transits that only flagged cadences cover are tested apart, on raw flux, with the noise measured in the same stretch. Where two products exist, both must show the transit missing. This marks 48 periods. As a check, 29 of the 65 periods known from Gaia, papers or ExoFOP have such transits (55 in all): the test wrongly rejects one of them, TIC 233056078, at 4.04σ. So this test only puts a period in doubt; it does not exclude it.
+4. **Other dips.** Every sector was scanned for further dips. A dip counts when it has 0.6 to 1.6 times the template depth and is confirmed by a second product, or reaches 9σ in the only one. Every allowed period must explain all of them. Deeper dips at another phase are eclipses of a binary.
+5. **Gaia.** The stars were matched to DR3 and DR4. We read the orbit tables (`nss_two_body_orbit`, its supplement, `rvs_two_body_orbit`), the acceleration solutions, RUWE and the scatter of the radial velocities. An orbit with the period of the dips makes the target a `binary`; where Gaia gives a velocity amplitude (46 of 52) it is 4.9 km/s or more, far above that of a planet at these periods.
+6. **Literature and ExoFOP.** SciX was searched again for all 130, and the tables of the papers found were read. All ExoFOP pages were read again, including the public notes of each period.
+
+A target is `doubtful` if one of these holds: RUWE above 1.4, a goodness-of-fit of the Gaia velocities above 10, an acceleration above 10σ, a radius above 1.7 times that of Jupiter for the catalogue star, more light from neighbours than half that of the star, or dips that no listed period explains.
 
 ## What this does not do
 
-- **No false-positive probabilities and no odd/even test.** With one to three events for each period, neither is meaningful.
+- **No false-positive probabilities.** With one to three events for each period they are not meaningful. `candidate` means that we found no sign of a companion, not that there is none.
 - **No dilution correction.** Depths are as measured in each product, so the same event can differ by about 20 % between SPOC and QLP.
 - **No eccentricity or stellar-density test.** The density each period would need is a useful ranking, but it is not applied here.
