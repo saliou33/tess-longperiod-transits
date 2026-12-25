@@ -5,9 +5,10 @@ For each chosen target this script downloads the public TESS light curves
 from MAST and does two things.
 
 1. Refits every catalogue and new transit listed in data/transit_times.csv,
-   using a trapezoid on a local quadratic baseline, and compares the result
+   with dipfit.py (trapezoid and local trend fitted together), and compares the result
    with the table.
-   - PASS: mid-time within 3 sigma + 10 min, and depth within 25 %.
+   - PASS: mid-time within 3 sigma + 10 min, depth within 25 %,
+     duration within 3 sigma.
 2. With --aliases, redoes the alias test. The data are flattened with a
    biweight filter over a window of 3 x T14 (at least 1 d). For each
    period P = S/n, every predicted transit that falls in the data, other than
@@ -87,11 +88,6 @@ def load(tic):
     return best
 
 
-def trap(t, tc, depth, t14, t12):
-    x = np.abs(t - tc); t12 = np.clip(t12, 1e-3, t14 / 2)
-    return 1 - depth * np.where(x <= t14 / 2 - t12, 1.0, np.clip((t14 / 2 - x) / t12, 0, 1))
-
-
 def local(t, f, tc, half, span=1.2):
     w = np.abs(t - tc) < half + span; tt, ff = t[w], f[w]; o = np.abs(tt - tc) > half
     if o.sum() < 20 or (tt[o] < tc).sum() < 8 or (tt[o] > tc).sum() < 8: return None
@@ -99,21 +95,12 @@ def local(t, f, tc, half, span=1.2):
     return tt, ff / np.polyval(c, tt - tc)
 
 
-def fit_event(t, f, tc0, dur_h, depth0):
-    from scipy.optimize import least_squares
-    lo = local(t, f, tc0, max(dur_h / 24, 0.15))
-    if lo is None: return None
-    tt, ff = lo; best = None
-    for k in (0.8, 1.0, 1.25):
-        p0 = [tc0, max(depth0, 1e-4), dur_h / 24 * k, dur_h / 240]
-        try:
-            r = least_squares(lambda p: trap(tt, *p) - ff, p0, bounds=([tc0 - 0.15, 0, 0.03, 0.001], [tc0 + 0.15, 0.5, 1.5, 0.75]))
-        except Exception:
-            continue
-        if best is None or r.cost < best.cost: best = r
-    if best is None: return None
-    cov = np.linalg.pinv(best.jac.T @ best.jac) * 2 * best.cost / max(len(tt) - 4, 1)
-    return dict(tc=best.x[0], tc_err=np.sqrt(abs(cov[0, 0])), depth=best.x[1], t14=best.x[2])
+def fit_event(t, f, tc0, dur_h):
+    from dipfit import final, SCALE
+    r = final(t, f, tc0, dur_h / 24, 16)
+    if r is None: return None
+    er = SCALE * np.hypot(r["e"][:3], r["sy"][:3])
+    return dict(tc=r["p"][0], tc_err=er[0], depth=r["p"][1], t14=r["p"][2], t14_err=er[2])
 
 
 def red_err(t, f, width):
@@ -183,13 +170,14 @@ def check(tic, C, T, P, aliases):
         x = next((x for x in data.values() if x["t"][0] - 0.3 < e.tc < x["t"][-1] + 0.3), None)
         if x is None:
             print(f"  {e.kind:9s} BTJD {e.tc:.4f}: no data downloaded"); ok_all = False; continue
-        r = fit_event(x["t"], x["f"], e.tc, tmpl_t14 * 24, tmpl_d)
+        r = fit_event(x["t"], x["f"], e.tc, e.t14_h if np.isfinite(e.t14_h) else tmpl_t14 * 24)
         if r is None:
             print(f"  {e.kind:9s} BTJD {e.tc:.4f}: fit failed"); ok_all = False; continue
         dt = (r["tc"] - e.tc) * 1440; tol = 3 * np.hypot(e.tc_err, r["tc_err"]) * 1440 + 10
         dr = r["depth"] * 1e6 / e.depth_ppm
-        ok = abs(dt) < tol and 0.75 < dr < 1.25; ok_all &= ok
-        print(f"  {e.kind:9s} S{int(e.sector)} {x['prod']:9s} BTJD {e.tc:.4f}: dt {dt:+6.1f} min (tol {tol:.0f}), depth {r['depth']*1e6:6.0f} / {e.depth_ppm:6.0f} ppm  {'PASS' if ok else 'FAIL'}")
+        dT = r["t14"] * 24 - e.t14_h; tolT = 3 * np.hypot(e.t14_err_h, r["t14_err"] * 24)
+        ok = abs(dt) < tol and 0.75 < dr < 1.25 and abs(dT) < tolT; ok_all &= ok
+        print(f"  {e.kind:9s} S{int(e.sector)} {x['prod']:9s} BTJD {e.tc:.4f}: dt {dt:+6.1f} min (tol {tol:.0f}), depth {r['depth']*1e6:6.0f} / {e.depth_ppm:6.0f} ppm, T14 {r['t14']*24:.2f} / {e.t14_h:.2f} h  {'PASS' if ok else 'FAIL'}")
     if aliases and np.isfinite(row.spacing_d):
         use = ev[ev.kind.isin(["catalogue", "catalogue_epoch_only", "new"])]
         got = alias_test(data, use.tc.min(), row.spacing_d, tmpl_d, tmpl_t14, list(use.tc))

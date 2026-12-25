@@ -104,6 +104,23 @@ def test_counts():
         assert re.search(rf"\| `{v}` \| {n} \|", txt), f"README does not say {n} {v}"
 
 
+def test_every_measured_dip_has_a_duration_with_an_error():
+    n = 0
+    for r in rows("transit_times.csv"):
+        if r["kind"] == "catalogue_epoch_only": continue
+        T, e, h = float(r["t14_h"]), float(r["t14_err_h"]), float(r["half_depth_width_h"]); n += 1
+        assert 0 < e < T and T / 2 - 1e-6 <= h <= T and float(r["depth_err_ppm"]) > 0, r
+        assert float(r["tc_v11"]) and abs(float(r["tc"]) - float(r["tc_v11"])) < 0.1, r
+    assert n == 504, n
+
+
+def test_mean_new_values_come_from_the_events():
+    ev = defaultdict(list)
+    for r in rows("transit_times.csv"):
+        if r["kind"] == "new": ev[r["tic"]].append(float(r["t14_h"]))
+    for t, r in C.items(): assert abs(sum(ev[t]) / len(ev[t]) - float(r["new_t14_h"])) < 0.006, t
+
+
 if __name__ == "__main__":
     fail = 0
     for name, f in list(globals().items()):

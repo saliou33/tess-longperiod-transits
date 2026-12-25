@@ -13,7 +13,9 @@ For each target the release gives:
 - the next date on which all allowed periods predict a transit, with its uncertainty;
 - what Gaia, the literature and the older TESS sectors say about a stellar companion.
 
-**Version 1.1 (December 2026) corrects version 1.0. Please do not use the v1.0 tables:** most of the dates in its `candidates.csv` are rounded to 10 days, and it listed binary stars as candidates. See [CHANGELOG.md](CHANGELOG.md).
+**Version 1.2 (December 2026) measures every dip again.** Some durations were too long or too short: 46 of 504 change by more than 10 %. No verdict and no list of allowed periods changes.
+
+**Version 1.1 (December 2026) corrected version 1.0. Please do not use the v1.0 tables:** most of the dates in its `candidates.csv` are rounded to 10 days, and it listed binary stars as candidates. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Verdicts (`audit_verdict`)
 
@@ -40,6 +42,7 @@ Of the 33 candidates, 22 have one period left. For 19 of the 33 a period had alr
 | `figures/TIC<tic>.png` | Each earlier event (blue), new transit (orange) and set-aside dip (grey), on the same scale, in 30-min bins. |
 | `figures/fig1.pdf` | The summary figure of the research note. Rebuild it with `make_figure.py`. |
 | `paper/` | A draft Research Note of the AAS describing the release. Not submitted. |
+| `dipfit.py` | The fit of one dip: time, depth and duration, with errors. Used by `verify.py`. |
 | `verify.py` | Re-downloads the TESS light curves and checks the table yourself (see below). |
 | `tests/test_data.py` | Checks the tables against themselves. It fails on short dates and on a period that contradicts the data without a flag. |
 | `METHOD.md` | The full method, every threshold, and what it cannot do. |
@@ -61,6 +64,14 @@ Of the 33 candidates, 22 have one period left. For 19 of the 33 a period had alr
 | `questioned` | A covered transit is missing, but only on flagged cadences or only in the second test. |
 | `excluded_other_dip` | It does not explain a dip of the same depth in another sector. |
 | `excluded_gaia_orbit`, `excluded_eclipses`, `excluded_published_orbit` | The period of the system is known, and it is another one. |
+
+### New columns in v1.2 (`transit_times.csv`)
+
+| Column | Content |
+|---|---|
+| `depth_err_ppm`, `t14_err_h` | Errors of the depth and of the duration. `tc_err` is new too, and larger than before. |
+| `half_depth_width_h`, `half_depth_width_err_h` | Width of the dip at half its depth. It depends less on the model than `t14_h`. |
+| `tc_v11`, `depth_ppm_v11`, `t14_h_v11` | The values of version 1.1. |
 
 ### Categories (`category`)
 
@@ -133,7 +144,7 @@ Serigne Saliou Lo, saliou@zaleo.dev, ORCID [0009-0002-6889-5042](https://orcid.o
 
 ## How to cite
 
-Lo, S. S. 2026, *New TESS transits of published long-period candidates*, v1.1. The reference is in `CITATION.cff`. The DOI above, [10.5281/zenodo.25450517](https://doi.org/10.5281/zenodo.25450517), is the archive of v1.0. Please also cite the original source of each candidate you use.
+Lo, S. S. 2026, *New TESS transits of published long-period candidates*, v1.2. The reference is in `CITATION.cff`. The DOI above, [10.5281/zenodo.25450517](https://doi.org/10.5281/zenodo.25450517), is the archive of v1.0. Please also cite the original source of each candidate you use.
 
 ## Status
 

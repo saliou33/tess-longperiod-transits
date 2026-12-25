@@ -112,6 +112,19 @@ All 130 targets were checked again with separate code. The code is in the resear
 
 A target is `doubtful` if one of these holds: RUWE above 1.4, a goodness-of-fit of the Gaia velocities above 10, an acceleration above 10σ, a radius above 1.7 times that of Jupiter for the catalogue star, more light from neighbours than half that of the star, or dips that no listed period explains.
 
+## 12. Durations measured again (25 Dec 2026)
+
+Sections 3 and 5 fit the trend first and the dip after. Since v1.2 the published times, depths and durations come from one fit of both (`dipfit.py`).
+
+- **Model:** a trapezoid, averaged over the exposure, times a quadratic trend. Data at 2 min or 200 s are binned to 10 min, or less for short dips.
+- **Window:** 0.5 d on each side of the dip, or one duration if that is longer.
+- **Errors:** the residuals are shifted along the light curve 30 times and fitted again, which keeps slow noise. The spread between other windows (0.6 and 1.6 times) and trends (degree 1 and 3) is added in quadrature.
+- **Known-answer test:** 487 dips of known time, depth and duration were added to quiet parts of the same light curves. The fit shows no bias. Durations come back within 4 % for 68 % of them and within 15 % for 95 %. The errors were 1.3 times too small to hold 95 % within two errors, so all published errors are multiplied by 1.3.
+
+The old method also shows no bias in that test, and does about as well there. It fails on stars that vary strongly or have another dip close by, and the test avoids those places.
+
+A duration is the time from first to last contact of the trapezoid. A limb-darkened transit model gives a total duration about 0.1 h longer for TIC 456769317. The width at half depth depends less on the model.
+
 ## What this does not do
 
 - **No false-positive probabilities.** With one to three events for each period they are not meaningful. `candidate` means that we found no sign of a companion, not that there is none.
