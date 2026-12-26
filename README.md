@@ -115,7 +115,7 @@ These are the labels of the first search, kept so that v1.0 can be compared. Use
 ## Check it yourself
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-lock.txt         # the exact versions; requirements.txt gives the minimum ones
 python tests/test_data.py                    # the tables against themselves, no download
 python verify.py --tic 300394149             # refit every listed event of one target
 python verify.py --random 5 --aliases        # five random targets, and redo the alias test
