@@ -2,7 +2,7 @@
 
 ## 1.2 (December 2026)
 
-A reader, who was fitting the same star, told us that two of our durations for TIC 456769317 were too long. That was right, so every dip in the list has been measured again.
+Samarth Yallapragada, who was fitting the same star, told us that two of our durations for TIC 456769317 were too long. That was right, so every dip in the list has been measured again.
 
 **What was wrong**
 
