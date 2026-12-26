@@ -1,6 +1,6 @@
 # New TESS transits of published long-period candidates
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25450517.svg)](https://doi.org/10.5281/zenodo.25450517)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25450516.svg)](https://doi.org/10.5281/zenodo.25450516)
 
 Many TESS planet candidates were published with only one or two transits, so their orbital periods are unknown. This release takes every such candidate we could find (663 targets) and searches the newer TESS sectors (70–106, observed 2023–2026) for more transits.
 
@@ -41,7 +41,6 @@ Of the 33 candidates, 22 have one period left. For 19 of the 33 a period had alr
 | `data/targets_searched.csv` | All 663 targets searched, with sector counts and whether they reached the table. |
 | `figures/TIC<tic>.png` | Each earlier event (blue), new transit (orange) and set-aside dip (grey), on the same scale, in 30-min bins. |
 | `figures/fig1.pdf` | The summary figure of the research note. Rebuild it with `make_figure.py`. |
-| `paper/` | A draft Research Note of the AAS describing the release. Not submitted. |
 | `dipfit.py` | The fit of one dip: time, depth and duration, with errors. Used by `verify.py`. |
 | `verify.py` | Re-downloads the TESS light curves and checks the table yourself (see below). |
 | `tests/test_data.py` | Checks the tables against themselves. It fails on short dates and on a period that contradicts the data without a flag. |
@@ -133,6 +132,11 @@ Every candidate here was found by someone else first. This release adds only the
 
 This work uses TESS data from MAST (SPOC: Jenkins et al. 2016; TESS-SPOC: Caldwell et al. 2020; QLP: Huang et al. 2020; Kunimoto et al. 2021), the TESS EB catalogue (Prša et al. 2022), AAVSO VSX, ExoFOP-TESS, the NASA Exoplanet Archive, and Gaia DR3 and DR4 (ESA/Gaia/DPAC).
 
+## How this was made
+
+Serigne Saliou Lo directed the work and is responsible for the results. The searches, programs and text were made
+with AI assistance (Claude, Anthropic). The tables were checked by an independent second pass and by the scripts above; a reader found two wrong durations in v1.1, see the changelog. This release has not been peer-reviewed.
+
 ## Contact
 
 Serigne Saliou Lo, saliou@zaleo.dev, ORCID [0009-0002-6889-5042](https://orcid.org/0009-0002-6889-5042). Corrections and new transits are welcome as issues.
@@ -144,8 +148,8 @@ Serigne Saliou Lo, saliou@zaleo.dev, ORCID [0009-0002-6889-5042](https://orcid.o
 
 ## How to cite
 
-Lo, S. S. 2026, *New TESS transits of published long-period candidates*, v1.2. The reference is in `CITATION.cff`. The DOI above, [10.5281/zenodo.25450517](https://doi.org/10.5281/zenodo.25450517), is the archive of v1.0. Please also cite the original source of each candidate you use.
+Lo, S. S. 2026, *New TESS transits of published long-period candidates*, v1.2, Zenodo, [10.5281/zenodo.25637562](https://doi.org/10.5281/zenodo.25637562). The reference is in `CITATION.cff`. The DOI at the top, [10.5281/zenodo.25450516](https://doi.org/10.5281/zenodo.25450516), always leads to the latest version. Please also cite the original source of each candidate you use.
 
 ## Status
 
-Nothing in this release has been submitted to ExoFOP. These are timing results for candidates that others found.
+Only the timing of TOI-7602 has been posted on ExoFOP; nothing else in this release has been submitted there. These are timing results for candidates that others found.

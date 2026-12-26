@@ -9,7 +9,14 @@ authors:
     email: saliou@zaleo.dev
 date-released: 2026-12-25
 version: "1.2"
+doi: 10.5281/zenodo.25637562
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25637562
+    description: Zenodo archive of v1.2
+  - type: doi
+    value: 10.5281/zenodo.25450516
+    description: Concept DOI, all versions
   - type: doi
     value: 10.5281/zenodo.25450517
     description: Zenodo archive of v1.0 (superseded, see CHANGELOG.md)
